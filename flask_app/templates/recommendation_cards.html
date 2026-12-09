@@ -1,0 +1,12 @@
+{% macro recommendation_cards(movies) %}
+<ul class="ww-list ww-grid">
+  {% for movie in movies %}
+    <li class="ww-panel">
+      <a href="{{ url_for('movies.movie_detail', movie_id=movie.imdb_id) }}"><strong>{{ movie.title }}</strong></a>
+      <p class="ww-muted">{{ movie.year }}{% if movie.matches %} · {{ movie.matches|join(', ') }}{% endif %}</p>
+    </li>
+  {% else %}
+    <li class="ww-panel">You’ve already saved or reviewed every title in the recommendation catalog.</li>
+  {% endfor %}
+</ul>
+{% endmacro %}

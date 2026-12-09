@@ -1,0 +1,10 @@
+{% macro review_fields(form) %}
+  {{ form.hidden_tag() }}
+  {{ form.rating.label }}
+  {{ form.rating(class="ww-input") }}
+  {{ form.text.label }}
+  {{ form.text(class="ww-input", rows=4) }}
+  {% for field in form %}
+    {% for error in field.errors %}<p class="ww-error" role="alert">{{ error }}</p>{% endfor %}
+  {% endfor %}
+{% endmacro %}

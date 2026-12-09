@@ -1,0 +1,23 @@
+{% extends "header.html" %}
+{% from "recommendation_cards.html" import recommendation_cards %}
+{% block content %}
+<main class="ww-page">
+  <h1>Recommendations</h1>
+  <p class="ww-muted">Choose favorite genres and rate movies to shape your recommendations.</p>
+  <form class="ww-panel ww-form" method="post">
+    {{ form.hidden_tag() }}
+    <fieldset>
+      <legend>{{ form.genres.label.text }}</legend>
+      {{ form.genres(class="ww-genres") }}
+    </fieldset>
+    {% for field in form %}
+      {% for error in field.errors %}<p class="ww-error" role="alert">{{ error }}</p>{% endfor %}
+    {% endfor %}
+    {{ form.submit(class="ww-button") }}
+  </form>
+  <section class="ww-section">
+    <h2>Movies to try</h2>
+    {{ recommendation_cards(movies) }}
+  </section>
+</main>
+{% endblock %}

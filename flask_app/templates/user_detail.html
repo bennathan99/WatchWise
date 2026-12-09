@@ -1,0 +1,30 @@
+{% extends "header.html" %}
+{% block content %}
+
+{% if error %}
+    <b class="text-red-400" role="alert">
+        {{ error }}
+    </b>
+{% else %}
+    <div class="container mx-auto w-full md:w-2/3 lg:w-1/3">
+        {% if image %}
+            <img class="rounded-2xl" src="data:image/png;base64,{{ image }}" alt="image">
+        {% endif %}
+
+        <h2>{{ user.username }}'s Reviews</h2>
+    </div>
+
+    <div class="container mx-auto w-full md:w-2/3 lg:w-1/3">
+        {% for review in reviews %}
+            <p><a href="{{ url_for('movies.movie_detail', movie_id=review.imdb_id) }}">{{ review.movie_title }}</a>
+            {% if review.rating %} · {{ review.rating }} / 5{% endif %}</p>
+            {% if current_user.is_authenticated and current_user.id == user.id %}
+              <a href="{{ url_for('movies.edit_review', review_id=review.id) }}">Edit review</a>
+            {% endif %}
+            <p>{{ review.content }}</p>
+            <p>{{ review.date }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% endblock %}

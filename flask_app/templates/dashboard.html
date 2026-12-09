@@ -1,0 +1,56 @@
+{% extends "header.html" %}
+{% from "recommendation_cards.html" import recommendation_cards %}
+{% block content %}
+<main class="ww-page">
+  <h1>Your dashboard</h1>
+  <dl class="ww-grid ww-stats">
+    <div class="ww-panel"><dt>To watch</dt><dd>{{ entries|length - watched }}</dd></div>
+    <div class="ww-panel"><dt>Watched</dt><dd>{{ watched }}</dd></div>
+    <div class="ww-panel"><dt>Ratings</dt><dd>{{ ratings|length }}</dd></div>
+  </dl>
+  <section class="ww-section">
+    <h2>Viewing statistics</h2>
+    <div class="ww-grid ww-charts">
+      {% for title, chart in charts %}
+        <article class="ww-panel">
+          <h3>{{ title }}</h3>
+          {% if chart %}{{ chart|safe }}{% else %}<p class="ww-muted">No data yet.</p>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="ww-section">
+    <h2>Saved movies</h2>
+    <ul class="ww-list">
+      {% for entry in entries[:5] %}
+        <li class="ww-panel ww-row">
+          <a href="{{ url_for('movies.movie_detail', movie_id=entry.imdb_id) }}">{{ entry.title }}</a>
+          <span class="ww-muted">{{ 'Watched' if entry.watched else 'To watch' }}</span>
+        </li>
+      {% else %}
+        <li class="ww-panel">Your watchlist is empty.</li>
+      {% endfor %}
+    </ul>
+    <a href="{{ url_for('watchlist.saved_movies') }}">View watchlist</a>
+  </section>
+  <section class="ww-section">
+    <h2>Your ratings</h2>
+    <ul class="ww-list">
+      {% for review in ratings %}
+        <li class="ww-panel ww-row">
+          <a href="{{ url_for('movies.movie_detail', movie_id=review.imdb_id) }}">{{ review.movie_title }}</a>
+          <strong>{{ review.rating }} / 5</strong>
+          <a href="{{ url_for('movies.edit_review', review_id=review.id) }}">Edit review</a>
+        </li>
+      {% else %}
+        <li class="ww-panel">Rate a movie when you write a review to see it here.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="ww-section">
+    <h2>Recommended for you</h2>
+    {{ recommendation_cards(recommendations) }}
+    <a href="{{ url_for('watchlist.recommendations') }}">See all recommendations and update preferences</a>
+  </section>
+</main>
+{% endblock %}

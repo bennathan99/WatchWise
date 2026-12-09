@@ -1,0 +1,17 @@
+{% extends "header.html" %}
+{% from "review_fields.html" import review_fields %}
+{% block content %}
+<main class="ww-page">
+  <h1>Edit review</h1>
+  <p>{{ review.movie_title }}</p>
+  <form class="ww-panel ww-form" method="post">
+    {{ review_fields(form) }}
+    <button class="ww-button">Save review</button>
+    <a href="{{ url_for('movies.movie_detail', movie_id=review.imdb_id) }}">Cancel</a>
+  </form>
+  <form class="ww-section" method="post" action="{{ url_for('movies.delete_review', review_id=review.id) }}">
+    {{ form.hidden_tag() }}
+    <button class="ww-button ww-secondary">Delete review</button>
+  </form>
+</main>
+{% endblock %}

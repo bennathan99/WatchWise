@@ -1,0 +1,65 @@
+{% extends "header.html" %}
+{% from "review_fields.html" import review_fields %}
+{% block content %}
+<main class="ww-page">
+  {% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
+  {% if error_msg %}<p class="ww-error" role="alert">{{ error_msg }}</p>{% endif %}
+  {% if movie %}
+  <section class="ww-movie">
+    {% if movie.poster_url and movie.poster_url != 'N/A' %}
+      <img class="ww-poster" src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">
+    {% endif %}
+    <div>
+      <h1>{{ movie.title }}</h1>
+      <p class="ww-muted">{{ movie.year }} · {{ movie.genres }}</p>
+      <p>{{ movie.plot }}</p>
+      <p><strong>Director</strong> {{ movie.director }}</p>
+      <p><strong>Cast</strong> {{ movie.actors }}</p>
+      <p><strong>Awards</strong> {{ movie.awards }}</p>
+      {% if current_user.is_authenticated %}
+        {% if saved %}
+          <a class="ww-button ww-secondary" href="{{ url_for('watchlist.saved_movies') }}">
+            {% if saved.watched %}Watched{% else %}In your watchlist{% endif %}
+          </a>
+        {% else %}
+          <form method="post" action="{{ url_for('watchlist.add', movie_id=movie.imdb_id) }}">
+            {{ action_form.hidden_tag() }}
+            {{ action_form.submit(class="ww-button") }}
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+  <section class="ww-section" aria-labelledby="reviews-title">
+    <h2 id="reviews-title">Reviews <small class="ww-muted">{{ reviews|length }}</small></h2>
+    {% if current_user.is_authenticated %}
+      <form class="ww-panel ww-form" method="post">
+        {{ review_fields(form) }}
+        {{ form.submit(class="ww-button") }}
+      </form>
+    {% else %}
+      <p><a href="{{ url_for('users.login') }}">Log in</a> to write a review or save this movie.</p>
+    {% endif %}
+    <ul class="ww-list">
+      {% for review in reviews %}
+        <li class="ww-panel">
+          {% if review.commenter %}
+            {% set avatar = avatars.get(review.commenter.id) %}
+            {% if avatar %}<img class="ww-avatar" src="data:image/png;base64,{{ avatar }}" alt="">{% endif %}
+            <a href="{{ url_for('movies.user_detail', username=review.commenter.username) }}">@{{ review.commenter.username }}</a>
+          {% endif %}
+          {% if review.rating %}<strong>{{ review.rating }} / 5</strong>{% endif %}
+          <p class="ww-muted">{{ review.date }}</p>
+          <p class="ww-review-text">{{ review.content }}</p>
+          {% if current_user.is_authenticated and review.commenter and review.commenter.id == current_user.id %}
+            <a href="{{ url_for('movies.edit_review', review_id=review.id) }}">Edit review</a>
+          {% endif %}
+        </li>
+      {% else %}
+        <li class="ww-muted">No reviews yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
